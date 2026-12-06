@@ -350,9 +350,12 @@ def _goto_server_detail(sb) -> bool:
     print("\n🖥️  正在进入服务器续期页...")
     time.sleep(5)
 
-    # 检查页面顶部是否已有"还无法续期"全局提示
+    # 检查页面顶部是否已有"还无法续期"全局提示 — 兼容中英文界面
     alert_text = _read_alert(sb)
-    if alert_text and "can't renew" in alert_text.lower():
+    low_alert = (alert_text or "").lower()
+    is_not_ready = ("can't renew" in low_alert or "cannot renew" in low_alert or
+                    "不能续期" in alert_text or "暂时还不" in alert_text)
+    if is_not_ready:
         print(f"ℹ️  页面顶部提示: {alert_text}")
         send_tg_message("ℹ️", "⚠️ 未到续期时间", alert_text)
         return False
@@ -575,9 +578,12 @@ def _check_renew_result(sb):
     if alert_text:
         print(f"📩 页面提示: {alert_text}")
         low = alert_text.lower()
-        if "can't renew" in low or "unable" in low:
+        # 中文界面: 您暂时还不能续期服务器。可从 09 December 起续期（3 天后）。
+        if ("can't renew" in low or "cannot renew" in low or "unable" in low or
+                "不能续期" in alert_text or "暂时还不" in alert_text):
             send_tg_message("⏳", "未到续期时间", alert_text)
-        elif any(kw in low for kw in ( "renewed", "success", "extended")):
+        elif any(kw in low for kw in ("renewed", "success", "extended")) or \
+                any(kw in alert_text for kw in ("续期成功", "已续期", "续期完成")):
             send_tg_message("✅", "续期成功", alert_text)
         else:
             send_tg_message("ℹ️", "续期操作已执行", alert_text)
