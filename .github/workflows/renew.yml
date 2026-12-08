@@ -44,10 +44,15 @@ jobs:
           python3 app.py
 
     # 更新时间到time.txt,避免90天未更新导致工作流暂停
+    # 容错: 这一步只是保活,失败不应让整个续期 workflow 变红
     - name: 🕒 更新运行时间
+      continue-on-error: true
       run: |
         git config user.name "github-actions[bot]"
         git config user.email "github-actions[bot]@users.noreply.github.com"
+        # 先对齐远程最新提交,避免 non-fast-forward 被拒
+        git fetch origin main
+        git checkout -B main origin/main
         echo "$(TZ=Asia/Shanghai date +'%Y-%m-%d %H:%M:%S')" > time.txt
         git add time.txt
         if git diff --cached --quiet; then
