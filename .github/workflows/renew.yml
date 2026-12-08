@@ -2,7 +2,8 @@ name: Katabump Auto Renew
 
 on:
   schedule:
-  - cron: '30 22 */3 * *'  # 每天 UTC 22:30 (北京时间 6:30点) 运行,根据服务到期时间自行修改
+  - cron: '0 2 */3 * *'  # UTC 02:00 = 北京时间 10:00。KataBump 按 UTC 判定续期窗口,
+                          # 旧值 22:30(北京6:30) 时 UTC 还是前一天,会误判"未到时间"。
   workflow_dispatch: # 允许手动触发
 
 jobs:
